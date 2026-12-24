@@ -1,0 +1,15 @@
+---
+description: Conventions for changing the go-postgres library (GORM wrapper; the DB interface affects every demo repository)
+globs:
+  - "**/*"
+---
+
+# go-postgres
+
+Source of truth: [CLAUDE.md](../../CLAUDE.md). Contributor rules: [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+- Entry points: `NewDB(ctx, cfg)` and `NewDBWithRetry(ctx, cfg)`, both returning the `DB` interface (`db_iface.go`).
+- The `DB` interface's method set is the surface demo repositories depend on; adding or removing a method is breaking: CHANGELOG plus a major version.
+- Constraints: the caller injects Config, including the pool parameters. No viper, no environment reads, no Fatal, no singletons. TLS first. The password never reaches a log.
+- Share one instance per process and Close it on shutdown; `WithContext(ctx)` on every query is the caller's contract.
+- Tests: configuration, TLS handshakes, retry, and a real server when `GO_POSTGRES_TEST_ADDR` is set.
