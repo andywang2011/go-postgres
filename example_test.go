@@ -4,9 +4,30 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"time"
 
 	"github.com/andywang2011/go-postgres"
 )
+
+func ExampleNewDBWithRetry() {
+	cfg := postgres.ConfigDefault()
+	cfg.Address = "db.example.com:5432" // certificate and host name are verified
+	cfg.Username = "app"
+	cfg.Password = os.Getenv("DB_PASSWORD")
+	cfg.Database = "orders"
+
+	db, err := postgres.NewDBWithRetry(context.Background(), cfg)
+	if err != nil {
+		fmt.Println("unavailable:", err)
+		return
+	}
+	defer func() { _ = db.Close() }()
+
+	var now time.Time
+	err = db.GORM().Raw("SELECT now()").Scan(&now).Error
+	fmt.Println(now, err)
+}
 
 func ExampleNewDB() {
 	cfg := postgres.ConfigDefault()

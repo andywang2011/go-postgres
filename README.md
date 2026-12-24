@@ -17,23 +17,29 @@ go get github.com/andywang2011/go-postgres@latest
 ```go
 import (
 	"context"
+	"fmt"
+	"os"
+	"time"
 
 	"github.com/andywang2011/go-postgres"
 )
 
 cfg := postgres.ConfigDefault()
-cfg.Address = "db.example.com:5432" // TLS, certificate and host name are verified
+cfg.Address = "db.example.com:5432" // certificate and host name are verified
 cfg.Username = "app"
-cfg.Password = password // from your secret store
+cfg.Password = os.Getenv("DB_PASSWORD")
 cfg.Database = "orders"
 
-db, err := postgres.NewDBWithRetry(ctx, cfg)
+db, err := postgres.NewDBWithRetry(context.Background(), cfg)
 if err != nil {
-	return err
+	fmt.Println("unavailable:", err)
+	return
 }
-defer db.Close()
+defer func() { _ = db.Close() }()
 
-err = db.GORM().WithContext(ctx).First(&order, id).Error
+var now time.Time
+err = db.GORM().Raw("SELECT now()").Scan(&now).Error
+fmt.Println(now, err)
 ```
 
 ## Examples
