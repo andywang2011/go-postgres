@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-24
+
 ### Added
 
 - `NewDB` and `NewDBWithRetry`: a GORM connection pool on pgx behind the mockable `DB` interface, with the API of go-mysql.
