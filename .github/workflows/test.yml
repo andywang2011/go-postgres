@@ -27,8 +27,8 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
@@ -43,7 +43,7 @@ jobs:
         env:
           GO_POSTGRES_TEST_ADDR: 127.0.0.1:5432
       - name: staticcheck
-        uses: dominikh/staticcheck-action@v1.3.1
+        uses: dominikh/staticcheck-action@v1.4.1
         with:
           version: "latest"
           install-go: false
